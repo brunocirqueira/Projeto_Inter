@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Tech | Avaliação Profissional</title>
+    <link rel="stylesheet" href="Bio-Tech.css" />
+    <!-- Scripts externos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="bio-tech.js" defer></script>
+</head>
+<body class="page-dashboard">
+
+      <aside class="sidebar no-print">
+          <h2 class="brand"><span class="bio">Bio</span><span class="tech">Tech</span></h2>
+          <nav class="sidebar-nav" id="mainNav">
+              <a href="#" data-view="dashboard" class="active">Dashboard</a>
+              <a href="#" data-view="historico">Histórico</a>
+              <a href="#" data-view="perfil">Perfil</a>
+              <a href="#" data-view="config">Configurações</a>
+          </nav>
+          <p class="sidebar-user" id="sidebarUser"></p>
+      </aside>
+
+      <main class="main-content">
+          <div id="msg" role="alert" aria-live="polite"></div>
+
+          <!-- PRINT VIEW (somente impressão) -->
+          <section id="printArea" class="print-area" aria-hidden="true">
+              <div class="print-header">
+                  <div class="print-brand">BIO - TECH</div>
+                  <div class="print-date">Data do exame: <span id="prDataExame">--</span></div>
+              </div>
+
+              <div class="print-box">
+                  <div class="print-grid-2">
+                      <div class="print-field"><span class="k">Nome:</span> <span id="prNome">--</span></div>
+                      <div class="print-field"><span class="k">Nascimento:</span> <span id="prNasc">--</span></div>
+                      <div class="print-field"><span class="k">Idade:</span> <span id="prIdade">--</span></div>
+                      <div class="print-field"><span class="k">Sexo:</span> <span id="prSexo">--</span></div>
+                      <div class="print-field"><span class="k">Celular:</span> <span id="prCelular">--</span></div>
+                      <div class="print-field"><span class="k">Email:</span> <span id="prEmail">--</span></div>
+                      <div class="print-field"><span class="k">CPF:</span> <span id="prCpf">--</span></div>
+                      <div class="print-field"><span class="k">PCD:</span> <span id="prPcd">--</span></div>
+                      <div class="print-field print-span-2"><span class="k">Endereço:</span> <span id="prEndereco">--</span></div>
+                  </div>
+              </div>
+
+              <div class="print-bio-title">
+                  BIOIMPEDÂNCIA # <span id="prBioId">00000</span>
+              </div>
+
+              <div class="print-metrics">
+                  <div class="pm"><div class="t">GORDURA CORPORAL</div><div class="v"><span id="prGordura">--</span><span class="u">%</span></div></div>
+                  <div class="pm"><div class="t">IMC</div><div class="v"><span id="prImc">--</span></div></div>
+                  <div class="pm"><div class="t">GORDURA VISCERAL</div><div class="v"><span id="prVisceral">--</span></div></div>
+                  <div class="pm"><div class="t">TMB</div><div class="v"><span id="prTmb">--</span><span class="u">kcal</span></div></div>
+                  <div class="pm"><div class="t">M.M</div><div class="v"><span id="prMagra">--</span><span class="u">kg</span></div></div>
+                  <div class="pm"><div class="t">ÁGUA</div><div class="v"><span id="prAgua">--</span><span class="u">%</span></div></div>
+              </div>
+
+              <div class="print-result">
+                  <div class="print-result-title">Resultado:</div>
+                  <div id="prResultado" class="print-result-text">--</div>
+                  <div class="print-normais">
+                      <div class="print-normais-title">Valores considerados normais:</div>
+                      <div class="print-normais-grid">
+                          <div class="print-normais-col">
+                              <div class="print-normais-sub">Homens</div>
+                              <div class="print-normais-line"><strong>Gordura corporal</strong>: 8,0 a 19,9% (18 a 39 anos)</div>
+                              <div class="print-normais-line"><strong>Gordura corporal</strong>: 11,0 a 21,9% (40 a 59 anos)</div>
+                              <div class="print-normais-line"><strong>Gordura corporal</strong>: 13,0 a 24,9% (60 a 80 anos)</div>
+                              <div class="print-normais-line"><strong>Gordura visceral</strong>: menor ou igual a 9</div>
+                              <div class="print-normais-line"><strong>Músculo esquelético</strong>: 33,3 a 39,3% (18 a 39 anos)</div>
+                              <div class="print-normais-line"><strong>Músculo esquelético</strong>: 33,1 a 39,1% (40 a 59 anos)</div>
+                              <div class="print-normais-line"><strong>Músculo esquelético</strong>: 32,9 a 38,9% (60 a 80 anos)</div>
+                          </div>
+                          <div class="print-normais-col">
+                              <div class="print-normais-sub">Mulheres</div>
+                              <div class="print-normais-line"><strong>Gordura corporal</strong>: 21,0 a 32,9% (18 a 39 anos)</div>
+                              <div class="print-normais-line"><strong>Gordura corporal</strong>: 23,0 a 33,9% (40 a 59 anos)</div>
+                              <div class="print-normais-line"><strong>Gordura corporal</strong>: 24,0 a 35,9% (60 a 80 anos)</div>
+                              <div class="print-normais-line"><strong>Gordura visceral</strong>: menor ou igual a 9</div>
+                              <div class="print-normais-line"><strong>Músculo esquelético</strong>: 24,3 a 30,3% (18 a 39 anos)</div>
+                              <div class="print-normais-line"><strong>Músculo esquelético</strong>: 24,1 a 30,1% (40 a 59 anos)</div>
+                              <div class="print-normais-line"><strong>Músculo esquelético</strong>: 23,9 a 29,9% (60 a 80 anos)</div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+              <div class="print-footer">
+                  <div class="print-decl">Declaro que recebi as orientações referente a este atendimento.</div>
+                  <div class="print-sign">CRF - 0001/SP<br>Bio - TECH</div>
+              </div>
+          </section>
+
+          <header class="main-top">
+              <div class="main-top-text">
+                  <h1 id="viewTitle">Bem-vindo ao seu Painel de Saúde</h1>
+                  <p id="viewSubtitle" class="subtitle"></p>
+              </div>
+          </header>
+
+          <!-- DASHBOARD VIEW -->
+          <section id="view-dashboard" class="view is-active">
+              <button type="button" id="btnPrint" class="btn-print no-print">Imprimir resultado</button>
+              <div class="cards-grid">
+                  <div class="card">
+                      <h3 class="card-title-row">
+                          <span class="card-title-text">Taxa Metabólica Basal (TMB)</span>
+                      </h3>
+                      <p><span id="c-tmb">--</span><span class="unit">kcal/dia</span></p>
+                  </div>
+                  <div class="card">
+                      <h3 class="card-title-row">
+                          <span class="card-title-text">Gordura Corporal</span>
+                      </h3>
+                      <p><span id="c-gordura">--</span><span class="unit">%</span></p>
+                  </div>
+                  <div class="card">
+                      <h3 class="card-title-row">
+                          <span class="card-title-text">Massa Magra</span>
+                      </h3>
+                      <p><span id="c-magra">--</span><span class="unit">kg</span></p>
+                  </div>
+                  <div class="card">
+                      <h3 class="card-title-row">
+                          <span class="card-title-text">IMC</span>
+                      </h3>
+                      <p><span id="c-imc">--</span></p>
+                  </div>
+                  <div class="card">
+                      <h3 class="card-title-row">
+                          <span class="card-title-text">Água</span>
+                      </h3>
+                      <p><span id="c-agua">--</span><span class="unit">%</span></p>
+                  </div>
+                  <div class="card">
+                      <h3 class="card-title-row">
+                          <span class="card-title-text">G. Visceral</span>
+                      </h3>
+                      <p><span id="c-visc">--</span></p>
+                  </div>
+              </div>
+
+              <div class="dashboard-panels">
+                  <section class="panel chart-section">
+                      <h2 class="panel-title">Composição Corporal</h2>
+                      <div class="chart-wrap">
+                          <canvas id="chartPizza"></canvas>
+                      </div>
+                  </section>
+
+                  <section class="panel panel-eval">
+                      <h2 class="panel-title">Nova Avaliação</h2>
+                      <div class="eval-form">
+                          <input type="number" id="in_peso" placeholder="Peso (kg)" step="0.1">
+                          <input type="number" id="in_altura" placeholder="Altura (m)" step="0.01">
+                          <input type="number" id="in_idade" placeholder="Idade">
+                          <select id="in_sexo">
+                              <option value="M">Masculino</option>
+                              <option value="F">Feminino</option>
+                          </select>
+                          <button type="button" onclick="processarDados()" class="primary-button">Calcular e Salvar</button>
+                      </div>
+                  </section>
+              </div>
+
+          </section>
+
+          <!-- HISTORICO VIEW -->
+          <section id="view-historico" class="view">
+              <div class="panel view-panel">
+                  <div class="panel-head">
+                      <h2 class="panel-title">Histórico de avaliações</h2>
+                      <button type="button" onclick="limparHistorico()" class="btn-warn no-print">Limpar histórico</button>
+                  </div>
+                  <div class="table-wrap">
+                      <table class="data-table">
+                          <thead>
+                              <tr>
+                                  <th>Data</th><th>Peso (kg)</th><th>Idade</th><th>Sexo</th><th>TMB</th>
+                                  <th>Gord. %</th><th>Magra (kg)</th><th>IMC</th><th>Água %</th><th>G. visc.</th><th></th>
+                              </tr>
+                          </thead>
+                          <tbody id="histBody"></tbody>
+                      </table>
+                  </div>
+              </div>
+          </section>
+
+          <!-- PERFIL VIEW -->
+          <section id="view-perfil" class="view">
+              <div class="panel view-panel">
+                  <h2 class="panel-title">Seus dados</h2>
+                  <form id="formPerfil" class="perfil-form" onsubmit="salvarPerfil(event)">
+                      <label class="field-label"><span>Nome completo</span><input type="text" id="pfNome" required></label>
+                      <label class="field-label"><span>E-mail</span><input type="email" id="pfEmail" readonly></label>
+                      <button type="submit" class="primary-button">Salvar alterações</button>
+                  </form>
+              </div>
+          </section>
+
+          <!-- CONFIG VIEW -->
+          <section id="view-config" class="view">
+              <div class="panel view-panel">
+                  <h2 class="panel-title">Sessão</h2>
+                  <button type="button" onclick="logout()" class="btn-danger">Sair da conta</button>
+              </div>
+          </section>
+      </main>
+</body>
+</html>

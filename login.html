@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bio Tech | Login</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+
+     <main class="container">
+         <form id="form-login" novalidate>
+             <h2>Bem Vindo a</h2>
+             <h1>Bio Tech</h1>
+
+                  <div id="msg" role="alert" aria-live="polite"></div>
+
+                  <div class="input-box">
+                         <label> 
+                            <input id="email" type="email" placeholder="e-mail" autocomplete="email" required />
+                        </label>
+                        
+                 </div>
+                 
+
+                         <div class="input-box">
+                                <label>
+                                    <input id="senha" type="password" placeholder="senha" autocomplete="current-password" required />
+                                </label>
+                         </div>
+                         
+
+                         <div class="button-container">
+
+                            <a class="link" href="Rsenha.html">Esqueci a senha</a><br><br> 
+
+                             <button type="submit" class="primary-button">Entrar</button>
+                             <br><br>
+                             <button type="button"><a href="cadastro.html">Criar conta</a></button><br><br>
+                              <p class="p">Todos os dados são protegidos pela LGPD.</p>
+                         </div>
+                         
+         </form>
+     </main>
+
+  <script>
+    function readUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('biotech_users') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function setMsg(type, text) {
+      var el = document.getElementById('msg');
+      if (!el) return;
+      el.className = type ? type : '';
+      el.textContent = text || '';
+    }
+
+    (function bootstrap() {
+      var session = localStorage.getItem('biotech_session_email');
+      if (session) {
+        window.location.href = 'Bio-Tech.html';
+      }
+    })();
+
+    document.getElementById('form-login').addEventListener('submit', function (e) {
+      e.preventDefault();
+      setMsg('', '');
+
+      var email = (document.getElementById('email').value || '').trim().toLowerCase();
+      var senha = document.getElementById('senha').value || '';
+
+      if (!email || !senha) {
+        setMsg('error', 'Informe e-mail e senha.');
+        return;
+      }
+
+      var users = readUsers();
+      var user = users.find(function (u) { return (u.email || '').toLowerCase() === email; });
+      if (!user || user.password !== senha) {
+        setMsg('error', 'E-mail ou senha inválidos.');
+        return;
+      }
+
+      localStorage.setItem('biotech_session_email', email);
+      window.location.href = 'Bio-Tech.html';
+    });
+  </script>
+</body>
+</html>

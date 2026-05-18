@@ -1,0 +1,60 @@
+  /* Mesmo visual do login; ajustes só para este formulário */
+  .container .lead {
+    text-align: center;
+    margin: -15px 0 25px;
+    font-size: 15px;
+    color: #fff;
+    line-height: 1.45;
+}
+
+.input-box .toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+.input-box .toggle:hover {
+    text-decoration: underline;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.input-box input.has-toggle {
+    padding-right: 88px;
+}
+
+#msg {
+    display: none;
+    font-size: 14px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    text-align: center;
+    line-height: 1.4;
+}
+
+#msg.error {
+    display: block;
+    color: #fff;
+    background: rgba(220, 38, 38, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+#msg.success {
+    display: block;
+    color: #fff;
+    background: rgba(22, 163, 74, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.button-container .link-back {
+    display: inline-block;
+    margin-top: 8px;
+}

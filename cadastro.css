@@ -1,0 +1,151 @@
+/* Mantém a mesma aparência do login (login.css). Aqui só ficam os extras do cadastro. */
+
+/* Evita barra de rolagem nesta tela */
+body {
+    overflow: hidden;
+}
+
+/* Faz o card caber no viewport */
+.container {
+    padding: 26px 18px;
+    max-height: 92vh;
+}
+
+.container h1,
+.container h2 {
+    margin-bottom: 18px;
+}
+
+/* Esconde labels para ficar igual ao login (só placeholder) */
+.container form label {
+    display: none;
+}
+
+/* Mantém o label dos termos visível */
+.container form label.check {
+    display: flex;
+}
+
+.container .lead {
+    text-align: center;
+    margin: -10px 0 18px;
+    font-size: 14px;
+    color: #fff;
+    line-height: 1.45;
+}
+
+/* Duas colunas apenas no desktop, mantendo o visual do login */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 520px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Toggle "mostrar/ocultar" como no reset de senha */
+.input-box .toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+.input-box .toggle:hover {
+    text-decoration: underline;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.input-box input.has-toggle {
+    padding-right: 88px;
+}
+
+/* Mensagens de erro/sucesso */
+#msg {
+    display: none;
+    font-size: 13px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    text-align: center;
+    line-height: 1.4;
+}
+
+#msg.error {
+    display: block;
+    color: #fff;
+    background: rgba(220, 38, 38, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+#msg.success {
+    display: block;
+    color: #fff;
+    background: rgba(22, 163, 74, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.button-container .link-back {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+/* Checkbox de termos mantendo o fundo transparente */
+.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 6px;
+    color: #fff;
+}
+
+.check input {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.check span {
+    display: inline-block;
+    font-size: 13px;
+}
+
+/* Compacta espaçamentos do formulário do cadastro */
+.container .input-box {
+    height: 46px;
+    margin: 18px 0;
+}
+
+.container .input-box input {
+    padding: 16px 44px 16px 16px;
+}
+
+@media (max-height: 760px) {
+    .container {
+        padding: 22px 16px;
+        max-height: 94vh;
+    }
+    .container .input-box {
+        height: 44px;
+        margin: 14px 0;
+    }
+    .container h1,
+    .container h2 {
+        margin-bottom: 14px;
+    }
+    .container .lead {
+        margin: -8px 0 14px;
+    }
+}

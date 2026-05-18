@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Tech | Cadastro</title>
+    <link rel="stylesheet" href="login.css" />
+    <link rel="stylesheet" href="cadastro.css" />
+</head>
+<body>
+    <main class="container">
+        <form id="form-cadastro" action="#" method="post" novalidate>
+            <h2>Criar</h2>
+            <h1>Conta</h1>
+            <p class="lead">Preencha seus dados para criar seu usuário.</p>
+
+            <div id="msg" role="alert" aria-live="polite"></div>
+
+            <div class="input-box">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" name="name" placeholder="usuário"autocomplete="name" required minlength="3"maxlength="80" />
+            </div>
+
+            <div class="input-box">
+                <label for="email">E-mail</label>
+                <input type="email"  id="email" name="email"placeholder="e-mail" autocomplete="email" requiredmaxlength="120" />
+            </div>
+
+            <div class="grid-2">
+                <div class="input-box">
+                    <label for="telefone">Telefone</label>
+                    <input type="tel" id="telefone" name="phone" placeholder="telefone" autocomplete="tel" inputmode="tel"maxlength="20"/>
+                </div>
+
+                <div class="input-box">
+                    <label for="nascimento">Data de nascimento</label>
+                    <input  type="date"id="nascimento" name="birthdate" autocomplete="bday"
+                    />
+                </div>
+            </div>
+
+            <div class="input-box has-toggle">
+                <label for="senha">Senha</label>
+                <input  type="password" id="senha" name="password" class="has-toggle" placeholder="senha" autocomplete="new-password" required minlength="8" maxlength="128" >
+                <button type="button" class="toggle" data-for="senha" aria-label="Mostrar senha">mostrar</button>
+            </div>
+
+            <div class="input-box has-toggle">
+                <label for="confirmar-senha">Confirmar senha</label>
+                <input type="password" id="confirmar-senha" name="password_confirm" class="has-toggle" placeholder="confirmar senha" autocomplete="new-password" required minlength="8" maxlength="128">
+                <button type="button" class="toggle" data-for="confirmar-senha" aria-label="Mostrar senha">mostrar</button>
+            </div>
+
+            <label class="check">
+                <input type="checkbox" id="termos" name="terms" required>
+                <span>Aceito os Termos e a Política de privacidade.</span>
+            </label>
+
+            <div class="button-container">
+                <button type="submit" id="btn-cadastrar">Cadastrar</button>
+                <a class="link link-back" href="login.html">Já tenho conta</a>
+                <p class="p">Seus dados são protegidos pela LGPD.</p>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function readUsers() {
+            try {
+                return JSON.parse(localStorage.getItem('biotech_users') || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function writeUsers(users) {
+            localStorage.setItem('biotech_users', JSON.stringify(users));
+        }
+
+        function setMsg(type, text) {
+            var el = document.getElementById('msg');
+            if (!el) return;
+            el.className = type ? type : '';
+            el.textContent = text || '';
+        }
+
+        document.querySelectorAll('.toggle[data-for]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-for');
+                var input = document.getElementById(id);
+                if (!input) return;
+
+                var visible = input.type === 'text';
+                input.type = visible ? 'password' : 'text';
+                btn.textContent = visible ? 'mostrar' : 'ocultar';
+                btn.setAttribute('aria-label', visible ? 'Mostrar senha' : 'Ocultar senha');
+            });
+        });
+
+        document.getElementById('form-cadastro').addEventListener('submit', function (e) {
+            e.preventDefault();
+            setMsg('', '');
+
+            var form = e.currentTarget;
+            if (!form.checkValidity()) {
+                setMsg('error', 'Confira os campos obrigatórios antes de continuar.');
+                form.reportValidity();
+                return;
+            }
+
+            var senha = document.getElementById('senha').value;
+            var confirmar = document.getElementById('confirmar-senha').value;
+
+            if (senha !== confirmar) {
+                setMsg('error', 'As senhas não conferem.');
+                document.getElementById('confirmar-senha').focus();
+                return;
+            }
+
+            var nome = (document.getElementById('nome').value || '').trim();
+            var email = (document.getElementById('email').value || '').trim().toLowerCase();
+            var telefone = (document.getElementById('telefone').value || '').trim();
+            var nascimento = (document.getElementById('nascimento').value || '').trim();
+
+            var users = readUsers();
+            var exists = users.some(function (u) { return (u.email || '').toLowerCase() === email; });
+            if (exists) {
+                setMsg('error', 'Este e-mail já está cadastrado. Faça login.');
+                return;
+            }
+
+            var user = {
+                id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+                name: nome,
+                email: email,
+                phone: telefone,
+                birthdate: nascimento,
+                password: senha,
+                createdAt: new Date().toISOString(),
+                profileImageDataUrl: '',
+                heightCm: null,
+                currentWeightKg: null,
+                sex: null,
+                lastVisitAt: null
+            };
+
+            users.push(user);
+            writeUsers(users);
+
+            setMsg('success', 'Conta criada! Agora faça login.');
+            setTimeout(function () {
+                window.location.href = 'login.html';
+            }, 650);
+        });
+    </script>
+
+</body>
+</html>
