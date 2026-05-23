@@ -1,0 +1,22 @@
+# Java / Maven (Spring Boot)
+backend/target/
+*.class
+*.jar
+*.war
+hs_err_pid*.log
+
+# Banco H2 local (não versionar dados da sua máquina)
+backend/data/
+data/
+*.mv.db
+*.trace.db
+
+# IDE / SO
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
