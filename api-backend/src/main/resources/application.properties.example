@@ -1,0 +1,30 @@
+# Copie para application-prod.properties ou defina variáveis de ambiente no host.
+# NÃO commite senhas reais.
+
+spring.application.name=biotech-api
+server.port=${PORT:8080}
+
+# Exemplo PostgreSQL (produção)
+# spring.datasource.url=jdbc:postgresql://HOST:5432/biotech
+# spring.datasource.username=
+# spring.datasource.password=
+# spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+# spring.jpa.hibernate.ddl-auto=validate
+
+# Desenvolvimento local (padrão do projeto)
+spring.datasource.url=jdbc:h2:file:${user.home}/.biotech-app/data/biotech;AUTO_SERVER=TRUE
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+
+# Desligar em produção
+spring.h2.console.enabled=false
+spring.h2.console.path=/h2-console
+
+spring.sql.init.mode=always
+spring.sql.init.schema-locations=classpath:schema-fix.sql
+spring.sql.init.continue-on-error=true

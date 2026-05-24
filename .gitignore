@@ -1,15 +1,26 @@
 # Java / Maven (Spring Boot)
-backend/target/
+api-backend/target/
+**/target/
 *.class
 *.jar
 *.war
+*.jar.original
 hs_err_pid*.log
 
 # Banco H2 local (não versionar dados da sua máquina)
-backend/data/
+api-backend/data/
 data/
+**/.biotech-app/
 *.mv.db
 *.trace.db
+
+# Config local do front (copie de config.example.js)
+config.local.js
+
+# Ambiente / segredos
+.env
+.env.*
+!.env.example
 
 # IDE / SO
 .idea/
@@ -18,5 +29,6 @@ data/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs e relatórios de teste
 *.log
+**/surefire-reports/

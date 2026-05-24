@@ -1,28 +1,39 @@
 # Bio-Tech API (Spring Boot)
 
-Backend REST para o projeto Bio-Tech com entidades JPA, repositórios, serviços e controllers.
+Backend REST para o projeto Bio-Tech: entidades JPA, repositórios, serviços e controllers.
+
+Documentação geral do repositório: [README.md](../README.md) · Deploy: [docs/DEPLOY.md](../docs/DEPLOY.md)
 
 ## Requisitos
 
 - Java 17 ou superior
-- Maven (ou use o Maven Wrapper se estiver instalado no projeto)
+- Maven 3.8+
 
 ## Como executar
 
 ```bash
-cd backend
+cd api-backend
 mvn spring-boot:run
 ```
 
 A API sobe em **http://localhost:8080**.
 
-Console H2 (banco em arquivo): http://localhost:8080/h2-console  
-JDBC URL: `jdbc:h2:file:./data/biotech` | usuário: `sa` | senha: (vazio)
+Console H2 (apenas desenvolvimento): http://localhost:8080/h2-console  
+
+| Campo    | Valor |
+|----------|--------|
+| JDBC URL | `jdbc:h2:file:~/.biotech-app/data/biotech` (ajuste `~` para seu usuário) |
+| Usuário  | `sa` |
+| Senha    | (vazio) |
+
+Arquivo de configuração: `src/main/resources/application.properties`  
+Modelo para produção: `application.properties.example`
 
 ## Endpoints
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
+| GET | `/api/health` | Status da API |
 | POST | `/api/auth/cadastro` | Criar conta |
 | POST | `/api/auth/login` | Login |
 | PUT | `/api/auth/redefinir-senha` | Redefinir senha |
@@ -47,17 +58,19 @@ Cálculos em `com.biotech.calculos.AvaliacaoAntropometricaCalculator`:
 | Água (L) | massa magra × 0,732 |
 | Água (%) | (água L / peso) × 100 |
 
+Testes: `mvn test`
+
 ## Pacote `entities`
 
-- **Usuario** — `@Entity` com atributos, getters/setters e métodos `registrarVisita()`, `atualizarPerfil()`, `adicionarMedicao()`
-- **Medicao** — `@Entity` com `criarAvaliacao()` e `calcularMetricas()` delegando ao calculador
+- **Usuario** — cadastro, perfil, medições
+- **Medicao** — `criarAvaliacao()` e métricas via calculador
 
 ## Front-end
 
-Abra as páginas HTML com um servidor local (evita bloqueio de CORS em alguns navegadores):
+Na raiz do repositório:
 
 ```bash
-npx serve .
+npx --yes serve .
 ```
 
-Ou use a extensão **Live Server** no VS Code/Cursor na pasta do projeto.
+Abra `login.html`. O front usa `config.js` para a URL da API (`http://localhost:8080/api` por padrão).

@@ -1,7 +1,10 @@
 /**
- * Cliente HTTP para a API Bio-Tech (Spring Boot em http://localhost:8080)
+ * Cliente HTTP para a API Bio-Tech (Spring Boot).
+ * URL definida em config.js (window.BIOTECH_CONFIG.apiBase).
  */
-const API_BASE = "http://localhost:8080/api";
+const API_BASE =
+    (typeof window !== "undefined" && window.BIOTECH_CONFIG && window.BIOTECH_CONFIG.apiBase) ||
+    "http://localhost:8080/api";
 var sessionKey = "biotech_session_email";
 
 async function apiRequest(path, options = {}) {
