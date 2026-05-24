@@ -64,19 +64,8 @@
         </form>
     </main>
 
+    <script src="api.js"></script>
     <script>
-        function readUsers() {
-            try {
-                return JSON.parse(localStorage.getItem('biotech_users') || '[]');
-            } catch {
-                return [];
-            }
-        }
-
-        function writeUsers(users) {
-            localStorage.setItem('biotech_users', JSON.stringify(users));
-        }
-
         function setMsg(type, text) {
             var el = document.getElementById('msg');
             if (!el) return;
@@ -97,7 +86,7 @@
             });
         });
 
-        document.getElementById('form-cadastro').addEventListener('submit', function (e) {
+        document.getElementById('form-cadastro').addEventListener('submit', async function (e) {
             e.preventDefault();
             setMsg('', '');
 
@@ -122,35 +111,21 @@
             var telefone = (document.getElementById('telefone').value || '').trim();
             var nascimento = (document.getElementById('nascimento').value || '').trim();
 
-            var users = readUsers();
-            var exists = users.some(function (u) { return (u.email || '').toLowerCase() === email; });
-            if (exists) {
-                setMsg('error', 'Este e-mail já está cadastrado. Faça login.');
-                return;
+            try {
+                await BioTechApi.cadastrar({
+                    nome: nome,
+                    email: email,
+                    telefone: telefone || null,
+                    dataNascimento: nascimento || null,
+                    senha: senha
+                });
+                setMsg('success', 'Conta criada! Agora faça login.');
+                setTimeout(function () {
+                    window.location.href = 'login.html';
+                }, 650);
+            } catch (err) {
+                setMsg('error', err.message || 'Não foi possível cadastrar. O backend está rodando?');
             }
-
-            var user = {
-                id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-                name: nome,
-                email: email,
-                phone: telefone,
-                birthdate: nascimento,
-                password: senha,
-                createdAt: new Date().toISOString(),
-                profileImageDataUrl: '',
-                heightCm: null,
-                currentWeightKg: null,
-                sex: null,
-                lastVisitAt: null
-            };
-
-            users.push(user);
-            writeUsers(users);
-
-            setMsg('success', 'Conta criada! Agora faça login.');
-            setTimeout(function () {
-                window.location.href = 'login.html';
-            }, 650);
         });
     </script>
 

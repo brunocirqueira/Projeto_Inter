@@ -1,0 +1,4 @@
+com\biotech\dto\RedefinirSenhaRequest.class
+com\biotech\dto\LoginRequest.class
+com\biotech\dto\NovaMedicaoRequest.class
+com\biotech\dto\PerfilRequest.class

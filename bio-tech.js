@@ -1,76 +1,74 @@
-// --- LÓGICA DE DADOS E MÉTODOS ---
-const storageKey = "biotech_data";
+// --- LÓGICA DE DADOS E MÉTODOS (API Spring Boot) ---
+// sessionKey e BioTechApi vêm de api.js
 
-const sessionKey = "biotech_session_email";
-const usersKey = "biotech_users";
+let cachedUser = null;
+let cachedHistory = [];
 
-function readUsers() {
-    try {
-        return JSON.parse(localStorage.getItem(usersKey) || "[]");
-    } catch {
-        return [];
-    }
-}
-
-function writeUsers(users) {
-    localStorage.setItem(usersKey, JSON.stringify(users || []));
-}
-
-function getLoggedUser() {
+async function getLoggedUser() {
     const email = (localStorage.getItem(sessionKey) || "").trim().toLowerCase();
     if (!email) return null;
 
-    const users = readUsers();
-    const found = users.find(u => (u.email || "").trim().toLowerCase() === email);
-    return found || { email, name: email.split("@")[0] || "Usuário" };
+    if (cachedUser && (cachedUser.email || "").toLowerCase() === email) {
+        return cachedUser;
+    }
+
+    try {
+        const u = await BioTechApi.obterPerfil();
+        cachedUser = {
+            id: u.id,
+            name: u.nome,
+            email: u.email,
+            phone: u.telefone,
+            birthdate: u.dataNascimento
+        };
+        return cachedUser;
+    } catch {
+        return null;
+    }
 }
 
-function readMeasurements(email) {
-    const all = JSON.parse(localStorage.getItem(storageKey)) || {};
-    return all[email] || [];
-}
-
-function writeMeasurements(email, data) {
-    const all = JSON.parse(localStorage.getItem(storageKey)) || {};
-    all[email] = data;
-    localStorage.setItem(storageKey, JSON.stringify(all));
-}
-
-function calcResults(d) {
-    const bmi = d.weightKg / ((d.heightCm / 100) ** 2);
-    // Estimativa simplificada baseada em fórmulas comuns de bioimpedância
-    const bodyFatPct = (d.sex === 'M') ? (1.20 * bmi) + (0.23 * d.age) - 16.2 : (1.20 * bmi) + (0.23 * d.age) - 5.4;
-    const fatKg = d.weightKg * (bodyFatPct / 100);
-    const leanKg = d.weightKg - fatKg;
-    const waterPct = (d.sex === 'M') ? 60 : 55; // Média simplificada
-    const tmb = 370 + (21.6 * leanKg);
-    
+function normalizarMedicao(m) {
+    if (!m) return null;
     return {
-        date: new Date().toLocaleString('pt-BR'),
-        weight: d.weightKg,
-        age: d.age,
-        sex: d.sex,
-        bmi: bmi,
-        bodyFatPct: bodyFatPct,
-        fatKg: fatKg,
-        leanKg: leanKg,
-        waterPct: waterPct,
-        waterL: d.weightKg * (waterPct/100),
-        tmb: tmb,
-        visceralIndex: Math.floor(bodyFatPct / 4) // Estimativa visual do gráfico
+        id: m.id,
+        date: m.date,
+        weight: Number(m.weight),
+        age: Number(m.age),
+        sex: m.sex,
+        bmi: Number(m.bmi),
+        bodyFatPct: Number(m.bodyFatPct),
+        fatKg: Number(m.fatKg),
+        leanKg: Number(m.leanKg),
+        waterPct: Number(m.waterPct),
+        waterL: Number(m.waterL),
+        tmb: Number(m.tmb)
     };
+}
+
+async function loadMeasurements() {
+    try {
+        const lista = await BioTechApi.listarMedicoes();
+        cachedHistory = Array.isArray(lista) ? lista.map(normalizarMedicao).filter(Boolean) : [];
+    } catch (err) {
+        cachedHistory = [];
+        console.error("Erro ao carregar medições:", err);
+    }
+    return cachedHistory;
 }
 
 // --- CONTROLE DA INTERFACE ---
 var charts = { pizza: null };
 
 function renderCharts(last) {
+    if (typeof Chart === "undefined") return;
     if (charts.pizza) charts.pizza.destroy();
-    const pizzaEl = document.getElementById('chartPizza');
+    const pizzaEl = document.getElementById("chartPizza");
     if (!pizzaEl) return;
 
-    const dataValues = last ? [last.leanKg, last.fatKg, last.waterL] : [1, 1, 1];
-    
+    const dataValues = last
+        ? [last.leanKg, last.fatKg, last.waterL].map((v) => Math.max(0, Number(v) || 0))
+        : [1, 1, 1];
+
     charts.pizza = new Chart(pizzaEl, {
         type: 'doughnut',
         data: {
@@ -95,102 +93,245 @@ function renderCharts(last) {
             }
         }
     });
+
+    requestAnimationFrame(() => charts.pizza?.resize());
 }
 
-// Registro do Plugin para o IMC no centro
-Chart.register({
-    id: 'biotechDonutCenter',
-    afterDraw: (chart) => {
-        const cfg = chart.options.plugins.biotechDonutCenter;
-        if (!cfg || !cfg.display) return;
-        const { ctx, chartArea: { top, bottom, left, right } } = chart;
-        ctx.save();
-        const cx = (left + right) / 2, cy = (top + bottom) / 2;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = "900 30px sans-serif"; ctx.fillStyle = "#1e293b";
-        ctx.fillText(cfg.line1, cx, cy - 5);
-        ctx.font = "700 14px sans-serif"; ctx.fillStyle = "#64748b";
-        ctx.fillText(cfg.line2, cx, cy + 20);
-        ctx.restore();
+if (typeof Chart !== "undefined") {
+    Chart.register({
+        id: "biotechDonutCenter",
+        afterDraw: (chart) => {
+            const cfg = chart.options.plugins.biotechDonutCenter;
+            if (!cfg || !cfg.display) return;
+            const { ctx, chartArea: { top, bottom, left, right } } = chart;
+            ctx.save();
+            const cx = (left + right) / 2, cy = (top + bottom) / 2;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "900 30px sans-serif";
+            ctx.fillStyle = "#1e293b";
+            ctx.fillText(cfg.line1, cx, cy - 5);
+            ctx.font = "700 14px sans-serif";
+            ctx.fillStyle = "#64748b";
+            ctx.fillText(cfg.line2, cx, cy + 20);
+            ctx.restore();
+        }
+    });
+}
+
+const EXPLAIN_EMPTY =
+    "Faça uma avaliação para ver o passo a passo com seus números.";
+
+function alturaMetrosDaMedicao(m) {
+    if (!m?.weight || !m?.bmi || m.bmi <= 0) return null;
+    return Math.sqrt(m.weight / m.bmi);
+}
+
+function renderExplicacoesMedidas(last) {
+    const set = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+    };
+
+    if (!last) {
+        set("explain-imc-calc", EXPLAIN_EMPTY);
+        set("explain-gordura-calc", EXPLAIN_EMPTY);
+        set("explain-magra-calc", EXPLAIN_EMPTY);
+        set("explain-tmb-calc", EXPLAIN_EMPTY);
+        set("explain-agua-calc", EXPLAIN_EMPTY);
+        return;
     }
-});
+
+    const peso = last.weight;
+    const alturaM = alturaMetrosDaMedicao(last);
+    const alturaCm = alturaM ? alturaM * 100 : null;
+    const idade = last.age;
+    const sexoCod = last.sex === "M" ? 1 : 0;
+    const sexoLabel = last.sex === "M" ? "masculino" : "feminino";
+    const ajusteTmb = last.sex === "M" ? 5 : -161;
+    const imc = last.bmi;
+    const gorduraPct = last.bodyFatPct;
+    const gorduraKg = last.fatKg;
+    const magraKg = last.leanKg;
+    const aguaL = last.waterL;
+    const aguaPct = last.waterPct;
+    const tmb = last.tmb;
+
+    if (alturaM && alturaCm) {
+        const altStr = alturaM.toFixed(2);
+        set(
+            "explain-imc-calc",
+            `Com seus dados: ${peso} ÷ (${altStr})² = ${peso} ÷ ${(alturaM * alturaM).toFixed(4)} = <strong>${imc.toFixed(1)}</strong>`
+        );
+
+        const ajusteStr = ajusteTmb >= 0 ? `+ ${ajusteTmb}` : `− ${Math.abs(ajusteTmb)}`;
+        set(
+            "explain-tmb-calc",
+            `Com seus dados: (10 × ${peso}) + (6,25 × ${alturaCm.toFixed(0)}) − (5 × ${idade}) ${ajusteStr} = <strong>${Math.round(tmb)} kcal/dia</strong> (${sexoLabel})`
+        );
+    } else {
+        set("explain-imc-calc", `Resultado salvo: <strong>${imc.toFixed(1)}</strong>`);
+        set("explain-tmb-calc", `Resultado salvo: <strong>${Math.round(tmb)} kcal/dia</strong>`);
+    }
+
+    const deurenberg =
+        (1.2 * imc) + (0.23 * idade) - (10.8 * sexoCod) - 5.4;
+    set(
+        "explain-gordura-calc",
+        `Com seus dados: (1,20 × ${imc.toFixed(1)}) + (0,23 × ${idade}) − (10,8 × ${sexoCod}) − 5,4 = ${deurenberg.toFixed(2)}% → <strong>${gorduraPct.toFixed(1)}%</strong> (${sexoLabel})`
+    );
+
+    set(
+        "explain-magra-calc",
+        `Massa gorda: ${peso} × (${gorduraPct.toFixed(1)} ÷ 100) = <strong>${gorduraKg.toFixed(1)} kg</strong>. Massa magra: ${peso} − ${gorduraKg.toFixed(1)} = <strong>${magraKg.toFixed(1)} kg</strong>`
+    );
+
+    set(
+        "explain-agua-calc",
+        `Água: ${magraKg.toFixed(1)} × 0,732 = <strong>${aguaL.toFixed(1)} L</strong>. Percentual: (${aguaL.toFixed(1)} ÷ ${peso}) × 100 = <strong>${aguaPct.toFixed(1)}%</strong>`
+    );
+}
 
 function atualizarInterface() {
-    const user = getLoggedUser();
-    const history = readMeasurements(user.email);
+    const history = cachedHistory;
     const last = history[0] || null;
 
     if (last) {
-        document.getElementById('c-tmb').textContent = Math.round(last.tmb);
-        document.getElementById('c-gordura').textContent = last.bodyFatPct.toFixed(1);
-        document.getElementById('c-magra').textContent = last.leanKg.toFixed(1);
-        document.getElementById('c-imc').textContent = last.bmi.toFixed(1);
-        document.getElementById('c-agua').textContent = last.waterPct.toFixed(1);
-        document.getElementById('c-visc').textContent = last.visceralIndex;
+        document.getElementById("c-tmb").textContent = Math.round(last.tmb);
+        document.getElementById("c-gordura").textContent = last.bodyFatPct.toFixed(1);
+        document.getElementById("c-magra").textContent = last.leanKg.toFixed(1);
+        document.getElementById("c-imc").textContent = last.bmi.toFixed(1);
+        document.getElementById("c-agua").textContent = last.waterPct.toFixed(1);
+    } else {
+        ["c-tmb", "c-gordura", "c-magra", "c-imc", "c-agua"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = "--";
+        });
     }
 
-    // Renderiza Tabela
+    renderExplicacoesMedidas(last);
+
     const tbody = document.getElementById('histBody');
-    tbody.innerHTML = history.map((item, idx) => `
+    tbody.innerHTML = history.map((item) => `
         <tr>
             <td>${item.date}</td><td>${item.weight}</td><td>${item.age}</td><td>${item.sex}</td>
             <td>${Math.round(item.tmb)}</td><td>${item.bodyFatPct.toFixed(1)}</td><td>${item.leanKg.toFixed(1)}</td>
-            <td>${item.bmi.toFixed(1)}</td><td>${item.waterPct}</td><td>${item.visceralIndex}</td>
-            <td><button onclick="removerItem(${idx})" class="btn-link-del">Excluir</button></td>
+            <td>${item.bmi.toFixed(1)}</td><td>${item.waterPct.toFixed(1)}</td>
+            <td><button onclick="removerItem(${item.id})" class="btn-link-del">Excluir</button></td>
         </tr>
     `).join('');
 
     renderCharts(last);
 }
 
-function processarDados() {
-    const user = getLoggedUser();
-    const d = {
-        weightKg: parseFloat(document.getElementById('in_peso').value),
-        heightCm: parseFloat(document.getElementById('in_altura').value) * 100,
-        age: parseInt(document.getElementById('in_idade').value),
-        sex: document.getElementById('in_sexo').value
-    };
+async function processarDados() {
+    const peso = parseFloat(document.getElementById('in_peso').value);
+    const alturaM = parseFloat(document.getElementById('in_altura').value);
+    const idade = parseInt(document.getElementById('in_idade').value);
+    const sexo = document.getElementById('in_sexo').value;
 
-    if (!d.weightKg || !d.heightCm || !d.age) return alert("Preencha todos os campos!");
+    if (!peso || !alturaM || !idade) {
+        alert("Preencha todos os campos!");
+        return;
+    }
 
-    const res = calcResults(d);
-    const history = readMeasurements(user.email);
-    history.unshift(res);
-    writeMeasurements(user.email, history);
-    atualizarInterface();
+    const btn = document.getElementById("btnCalcular");
+    if (btn) btn.disabled = true;
+
+    try {
+        const nova = normalizarMedicao(await BioTechApi.criarMedicao({
+            pesoKg: peso,
+            alturaCm: alturaM * 100,
+            idade: idade,
+            sexo: sexo
+        }));
+
+        if (!nova) throw new Error("Resposta inválida do servidor.");
+
+        cachedHistory = [nova, ...cachedHistory.filter((m) => m.id !== nova.id)];
+        atualizarInterface();
+
+        document.getElementById("in_peso").value = "";
+        document.getElementById("in_altura").value = "";
+        document.getElementById("in_idade").value = "";
+    } catch (err) {
+        alert(err.message || "Não foi possível salvar. O backend está rodando?");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
 }
 
-// --- NAVEGAÇÃO ---
-document.getElementById('mainNav').addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') {
-        const view = e.target.getAttribute('data-view');
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('is-active'));
-        document.querySelectorAll('#mainNav a').forEach(a => a.classList.remove('active'));
-        
-        document.getElementById(`view-${view}`).classList.add('is-active');
-        e.target.classList.add('active');
-    }
-});
+function setupNavigation() {
+    const mainNav = document.getElementById("mainNav");
+    if (!mainNav) return;
 
-window.onload = () => {
-    const user = getLoggedUser();
+    mainNav.addEventListener("click", (e) => {
+        if (e.target.tagName !== "A") return;
+        const view = e.target.getAttribute("data-view");
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("is-active"));
+        document.querySelectorAll("#mainNav a").forEach((a) => a.classList.remove("active"));
+        document.getElementById(`view-${view}`)?.classList.add("is-active");
+        e.target.classList.add("active");
+    });
+}
+
+function setupButtons() {
+    document.getElementById("btnCalcular")?.addEventListener("click", () => processarDados());
+
+    const btnPrint = document.getElementById("btnPrint");
+    if (btnPrint) {
+        btnPrint.addEventListener("click", async (e) => {
+            const ok = await buildPrintView();
+            if (!ok) {
+                e.preventDefault();
+                return;
+            }
+            window.print();
+        });
+    }
+
+    window.addEventListener("beforeprint", () => {
+        buildPrintView().catch(() => {});
+    });
+}
+
+async function initApp() {
+    if (typeof BioTechApi === "undefined") {
+        alert("Erro ao carregar api.js. Recarregue a página.");
+        return;
+    }
+
+    const user = await getLoggedUser();
     if (!user) {
         window.location.href = "login.html";
         return;
     }
 
-    document.getElementById('sidebarUser').textContent = user.name || '';
-    document.getElementById('pfNome').value = user.name || '';
-    document.getElementById('pfEmail').value = user.email || '';
-    atualizarInterface();
-};
+    document.getElementById("sidebarUser").textContent = user.name || "";
+    document.getElementById("pfNome").value = user.name || "";
+    document.getElementById("pfEmail").value = user.email || "";
 
-function salvarPerfil(e) {
+    await loadMeasurements();
+    atualizarInterface();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    setupNavigation();
+    setupButtons();
+    initApp();
+});
+
+// Compatibilidade com onclick no HTML
+window.processarDados = processarDados;
+window.salvarPerfil = salvarPerfil;
+window.logout = logout;
+window.removerItem = removerItem;
+window.limparHistorico = limparHistorico;
+
+async function salvarPerfil(e) {
     if (e && typeof e.preventDefault === "function") e.preventDefault();
 
-    const user = getLoggedUser();
+    const user = await getLoggedUser();
     if (!user) {
         window.location.href = "login.html";
         return;
@@ -199,43 +340,51 @@ function salvarPerfil(e) {
     const nome = (document.getElementById("pfNome").value || "").trim();
     if (!nome) return alert("Informe seu nome.");
 
-    const users = readUsers();
-    const idx = users.findIndex(u => (u.email || "").trim().toLowerCase() === (user.email || "").trim().toLowerCase());
-    if (idx >= 0) {
-        users[idx] = { ...users[idx], name: nome, lastVisitAt: new Date().toISOString() };
-        writeUsers(users);
+    try {
+        const atualizado = await BioTechApi.atualizarPerfil(nome);
+        cachedUser = {
+            ...cachedUser,
+            name: atualizado.nome,
+            email: atualizado.email
+        };
+        document.getElementById("sidebarUser").textContent = atualizado.nome;
+        alert("Perfil atualizado.");
+    } catch (err) {
+        alert(err.message || "Erro ao salvar perfil.");
     }
-
-    document.getElementById("sidebarUser").textContent = nome;
-    alert("Perfil atualizado.");
 }
 
 function logout() {
     localStorage.removeItem(sessionKey);
-    // compat: caso tenha sido usado em versões antigas
     localStorage.removeItem("loggedUser");
+    cachedUser = null;
+    cachedHistory = [];
     window.location.href = "login.html";
 }
 
-function removerItem(index) {
-    const user = getLoggedUser();
-    let history = readMeasurements(user.email);
-    history.splice(index, 1);
-    writeMeasurements(user.email, history);
-    atualizarInterface();
+async function removerItem(id) {
+    try {
+        await BioTechApi.removerMedicao(id);
+        await loadMeasurements();
+        atualizarInterface();
+    } catch (err) {
+        alert(err.message || "Erro ao excluir.");
+    }
 }
 
-function limparHistorico() {
-    if(confirm("Deseja apagar todo o histórico?")) {
-        const user = getLoggedUser();
-        writeMeasurements(user.email, []);
+async function limparHistorico() {
+    if (!confirm("Deseja apagar todo o histórico?")) return;
+    try {
+        await BioTechApi.limparMedicoes();
+        cachedHistory = [];
         atualizarInterface();
+    } catch (err) {
+        alert(err.message || "Erro ao limpar histórico.");
     }
 }
 
 function formatDateFromPtBrDateTime(s) {
     if (!s) return "--";
-    // Entrada típica: "05/05/2026 11:44:10" (pt-BR). Queremos só a data.
     const parts = String(s).split(" ");
     return parts[0] || "--";
 }
@@ -252,7 +401,6 @@ function calcAgeFromBirthdate(isoDate) {
 }
 
 function bodyFatClassification(sex, pct) {
-    // Faixas simples (adultos) só para texto do laudo
     const p = Number(pct);
     if (!Number.isFinite(p)) return "--";
 
@@ -264,11 +412,11 @@ function bodyFatClassification(sex, pct) {
     return "seu nível de gordura corporal está elevado.";
 }
 
-function buildPrintView() {
-    const user = getLoggedUser();
+async function buildPrintView() {
+    const user = await getLoggedUser();
     if (!user) return false;
 
-    const history = readMeasurements(user.email);
+    const history = cachedHistory;
     const last = history[0] || null;
     if (!last) {
         alert("Você ainda não tem resultados para imprimir. Faça uma avaliação primeiro.");
@@ -278,7 +426,6 @@ function buildPrintView() {
     const el = (id) => document.getElementById(id);
     const set = (id, value) => { const n = el(id); if (n) n.textContent = value ?? "--"; };
 
-    // Dados do usuário (alguns podem não existir no cadastro atual -> imprime em branco)
     set("prNome", user.name || "--");
     set("prNasc", user.birthdate ? String(user.birthdate).split("-").reverse().join("/") : "--");
     set("prIdade", last.age ?? calcAgeFromBirthdate(user.birthdate) ?? "--");
@@ -291,14 +438,11 @@ function buildPrintView() {
 
     set("prDataExame", formatDateFromPtBrDateTime(last.date));
 
-    // Um “ID” simples pro exame (não é clínico, só número para impressão)
     const bioId = String(user.id || user.email || "00000").replace(/\W/g, "").slice(-5).padStart(5, "0");
     set("prBioId", bioId);
 
-    // Métricas
     set("prGordura", Number(last.bodyFatPct).toFixed(1));
     set("prImc", Number(last.bmi).toFixed(1));
-    set("prVisceral", String(last.visceralIndex ?? "--"));
     set("prTmb", String(Math.round(last.tmb)));
     set("prMagra", Number(last.leanKg).toFixed(1));
     set("prAgua", Number(last.waterPct).toFixed(1));
@@ -308,23 +452,3 @@ function buildPrintView() {
 
     return true;
 }
-
-(function setupPrint() {
-    const btn = document.getElementById("btnPrint");
-    if (btn) {
-        btn.addEventListener("click", (e) => {
-            // Garante que o HTML de impressão esteja preenchido antes de imprimir
-            const ok = buildPrintView();
-            if (!ok) {
-                e.preventDefault();
-                return;
-            }
-            window.print();
-        });
-    }
-
-    // Caso o usuário use Ctrl+P
-    window.addEventListener("beforeprint", () => {
-        try { buildPrintView(); } catch {}
-    });
-})();

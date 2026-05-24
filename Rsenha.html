@@ -48,24 +48,13 @@
         </form>
     </main>
 
+    <script src="api.js"></script>
     <script>
         function setMsg(type, text) {
             var el = document.getElementById('msg');
             if (!el) return;
             el.className = type ? type : '';
             el.textContent = text || '';
-        }
-
-        function readUsers() {
-            try {
-                return JSON.parse(localStorage.getItem('biotech_users') || '[]');
-            } catch {
-                return [];
-            }
-        }
-
-        function writeUsers(users) {
-            localStorage.setItem('biotech_users', JSON.stringify(users));
         }
 
         document.querySelectorAll('.toggle[data-for]').forEach(function (btn) {
@@ -81,7 +70,7 @@
             });
         });
 
-        document.getElementById('form-reset').addEventListener('submit', function (e) {
+        document.getElementById('form-reset').addEventListener('submit', async function (e) {
             e.preventDefault();
             setMsg('', '');
 
@@ -102,19 +91,15 @@
                 return;
             }
 
-            var users = readUsers();
-            var idx = users.findIndex(function (u) { return (u.email || '').toLowerCase() === email; });
-            if (idx === -1) {
-                setMsg('error', 'Não encontramos este e-mail cadastrado.');
-                return;
+            try {
+                await BioTechApi.redefinirSenha(email, senha);
+                setMsg('success', 'Senha atualizada! Faça login.');
+                setTimeout(function () {
+                    window.location.href = 'login.html';
+                }, 650);
+            } catch (err) {
+                setMsg('error', err.message || 'Não encontramos este e-mail cadastrado.');
             }
-
-            users[idx].password = senha;
-            writeUsers(users);
-            setMsg('success', 'Senha atualizada! Faça login.');
-            setTimeout(function () {
-                window.location.href = 'login.html';
-            }, 650);
         });
     </script>
 </body>

@@ -736,6 +736,78 @@ body.page-dashboard {
 
 .page-dashboard .cards-grid .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-dashboard .card-explain {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.page-dashboard .card-explain summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  color: dodgerblue;
+  list-style: none;
+  user-select: none;
+}
+
+.page-dashboard .card-explain summary::-webkit-details-marker {
+  display: none;
+}
+
+.page-dashboard .card-explain summary::before {
+  content: "▸ ";
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.page-dashboard .card-explain[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.page-dashboard .card-explain-body {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.page-dashboard .card-explain-body p {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.page-dashboard .card-explain-body p:last-child {
+  margin-bottom: 0;
+}
+
+.page-dashboard .card-explain-body strong {
+  color: #334155;
+  font-weight: 700;
+}
+
+.page-dashboard .card-explain-calc {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569 !important;
+}
+
+.page-dashboard .card-explain-calc strong {
+  color: dodgerblue;
+}
+
+.page-dashboard .card-explain-note {
+  font-size: 10px;
+  font-style: italic;
+  color: #94a3b8 !important;
 }
 
 .page-dashboard .card > p {
@@ -762,7 +834,8 @@ body.page-dashboard {
   position: relative;
   width: 100%;
   flex: 1 1 auto;
-  min-height: 100px;
+  min-height: 220px;
+  height: 220px;
 }
 
 .page-dashboard .panel-eval {

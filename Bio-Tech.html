@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="Bio-Tech.css" />
     <!-- Scripts externos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="api.js"></script>
     <script src="bio-tech.js" defer></script>
 </head>
 <body class="page-dashboard">
@@ -47,13 +48,12 @@
               </div>
 
               <div class="print-bio-title">
-                  BIOIMPEDÂNCIA # <span id="prBioId">00000</span>
+                  AVALIAÇÃO ANTROPOMÉTRICA # <span id="prBioId">00000</span>
               </div>
 
               <div class="print-metrics">
                   <div class="pm"><div class="t">GORDURA CORPORAL</div><div class="v"><span id="prGordura">--</span><span class="u">%</span></div></div>
                   <div class="pm"><div class="t">IMC</div><div class="v"><span id="prImc">--</span></div></div>
-                  <div class="pm"><div class="t">GORDURA VISCERAL</div><div class="v"><span id="prVisceral">--</span></div></div>
                   <div class="pm"><div class="t">TMB</div><div class="v"><span id="prTmb">--</span><span class="u">kcal</span></div></div>
                   <div class="pm"><div class="t">M.M</div><div class="v"><span id="prMagra">--</span><span class="u">kg</span></div></div>
                   <div class="pm"><div class="t">ÁGUA</div><div class="v"><span id="prAgua">--</span><span class="u">%</span></div></div>
@@ -70,7 +70,6 @@
                               <div class="print-normais-line"><strong>Gordura corporal</strong>: 8,0 a 19,9% (18 a 39 anos)</div>
                               <div class="print-normais-line"><strong>Gordura corporal</strong>: 11,0 a 21,9% (40 a 59 anos)</div>
                               <div class="print-normais-line"><strong>Gordura corporal</strong>: 13,0 a 24,9% (60 a 80 anos)</div>
-                              <div class="print-normais-line"><strong>Gordura visceral</strong>: menor ou igual a 9</div>
                               <div class="print-normais-line"><strong>Músculo esquelético</strong>: 33,3 a 39,3% (18 a 39 anos)</div>
                               <div class="print-normais-line"><strong>Músculo esquelético</strong>: 33,1 a 39,1% (40 a 59 anos)</div>
                               <div class="print-normais-line"><strong>Músculo esquelético</strong>: 32,9 a 38,9% (60 a 80 anos)</div>
@@ -80,7 +79,6 @@
                               <div class="print-normais-line"><strong>Gordura corporal</strong>: 21,0 a 32,9% (18 a 39 anos)</div>
                               <div class="print-normais-line"><strong>Gordura corporal</strong>: 23,0 a 33,9% (40 a 59 anos)</div>
                               <div class="print-normais-line"><strong>Gordura corporal</strong>: 24,0 a 35,9% (60 a 80 anos)</div>
-                              <div class="print-normais-line"><strong>Gordura visceral</strong>: menor ou igual a 9</div>
                               <div class="print-normais-line"><strong>Músculo esquelético</strong>: 24,3 a 30,3% (18 a 39 anos)</div>
                               <div class="print-normais-line"><strong>Músculo esquelético</strong>: 24,1 a 30,1% (40 a 59 anos)</div>
                               <div class="print-normais-line"><strong>Músculo esquelético</strong>: 23,9 a 29,9% (60 a 80 anos)</div>
@@ -106,41 +104,75 @@
           <section id="view-dashboard" class="view is-active">
               <button type="button" id="btnPrint" class="btn-print no-print">Imprimir resultado</button>
               <div class="cards-grid">
-                  <div class="card">
+                  <div class="card" data-metric="tmb">
                       <h3 class="card-title-row">
                           <span class="card-title-text">Taxa Metabólica Basal (TMB)</span>
                       </h3>
                       <p><span id="c-tmb">--</span><span class="unit">kcal/dia</span></p>
+                      <details class="card-explain">
+                          <summary>Como calculamos</summary>
+                          <div class="card-explain-body">
+                              <p><strong>Fórmula (Mifflin-St Jeor):</strong> TMB = (10 × peso) + (6,25 × altura em cm) − (5 × idade) + <em>ajuste</em>, com +5 kcal (homem) ou −161 kcal (mulher).</p>
+                              <p id="explain-tmb-calc" class="card-explain-calc">Faça uma avaliação para ver o passo a passo com seus números.</p>
+                              <p class="card-explain-note">Estimativa de gasto energético em repouso, sem bioimpedância.</p>
+                          </div>
+                      </details>
                   </div>
-                  <div class="card">
+                  <div class="card" data-metric="gordura">
                       <h3 class="card-title-row">
                           <span class="card-title-text">Gordura Corporal</span>
                       </h3>
                       <p><span id="c-gordura">--</span><span class="unit">%</span></p>
+                      <details class="card-explain">
+                          <summary>Como calculamos</summary>
+                          <div class="card-explain-body">
+                              <p><strong>Fórmula (Deurenberg):</strong> % gordura = (1,20 × IMC) + (0,23 × idade) − (10,8 × sexo) − 5,4, com sexo = 1 (homem) ou 0 (mulher).</p>
+                              <p id="explain-gordura-calc" class="card-explain-calc">Faça uma avaliação para ver o passo a passo com seus números.</p>
+                              <p class="card-explain-note">Predição a partir de peso, altura, idade e sexo.</p>
+                          </div>
+                      </details>
                   </div>
-                  <div class="card">
+                  <div class="card" data-metric="magra">
                       <h3 class="card-title-row">
                           <span class="card-title-text">Massa Magra</span>
                       </h3>
                       <p><span id="c-magra">--</span><span class="unit">kg</span></p>
+                      <details class="card-explain">
+                          <summary>Como calculamos</summary>
+                          <div class="card-explain-body">
+                              <p><strong>Passo 1:</strong> massa gorda (kg) = peso × (% gordura ÷ 100).</p>
+                              <p><strong>Passo 2:</strong> massa magra (kg) = peso − massa gorda.</p>
+                              <p id="explain-magra-calc" class="card-explain-calc">Faça uma avaliação para ver o passo a passo com seus números.</p>
+                          </div>
+                      </details>
                   </div>
-                  <div class="card">
+                  <div class="card" data-metric="imc">
                       <h3 class="card-title-row">
                           <span class="card-title-text">IMC</span>
                       </h3>
                       <p><span id="c-imc">--</span></p>
+                      <details class="card-explain">
+                          <summary>Como calculamos</summary>
+                          <div class="card-explain-body">
+                              <p><strong>Fórmula:</strong> IMC = peso (kg) ÷ [altura (m)]².</p>
+                              <p id="explain-imc-calc" class="card-explain-calc">Faça uma avaliação para ver o passo a passo com seus números.</p>
+                              <p class="card-explain-note">Índice de massa corporal; base para os demais índices preditivos.</p>
+                          </div>
+                      </details>
                   </div>
-                  <div class="card">
+                  <div class="card" data-metric="agua">
                       <h3 class="card-title-row">
                           <span class="card-title-text">Água</span>
                       </h3>
                       <p><span id="c-agua">--</span><span class="unit">%</span></p>
-                  </div>
-                  <div class="card">
-                      <h3 class="card-title-row">
-                          <span class="card-title-text">G. Visceral</span>
-                      </h3>
-                      <p><span id="c-visc">--</span></p>
+                      <details class="card-explain">
+                          <summary>Como calculamos</summary>
+                          <div class="card-explain-body">
+                              <p><strong>Passo 1:</strong> água (L) = massa magra (kg) × 0,732 (fração de água no tecido magro).</p>
+                              <p><strong>Passo 2:</strong> água (%) = (água em L ÷ peso) × 100.</p>
+                              <p id="explain-agua-calc" class="card-explain-calc">Faça uma avaliação para ver o passo a passo com seus números.</p>
+                          </div>
+                      </details>
                   </div>
               </div>
 
@@ -153,7 +185,7 @@
                   </section>
 
                   <section class="panel panel-eval">
-                      <h2 class="panel-title">Nova Avaliação</h2>
+                      <h2 class="panel-title">Nova Avaliação Antropométrica</h2>
                       <div class="eval-form">
                           <input type="number" id="in_peso" placeholder="Peso (kg)" step="0.1">
                           <input type="number" id="in_altura" placeholder="Altura (m)" step="0.01">
@@ -162,7 +194,7 @@
                               <option value="M">Masculino</option>
                               <option value="F">Feminino</option>
                           </select>
-                          <button type="button" onclick="processarDados()" class="primary-button">Calcular e Salvar</button>
+                          <button type="button" id="btnCalcular" class="primary-button">Calcular e Salvar</button>
                       </div>
                   </section>
               </div>
@@ -181,7 +213,7 @@
                           <thead>
                               <tr>
                                   <th>Data</th><th>Peso (kg)</th><th>Idade</th><th>Sexo</th><th>TMB</th>
-                                  <th>Gord. %</th><th>Magra (kg)</th><th>IMC</th><th>Água %</th><th>G. visc.</th><th></th>
+                                  <th>Gord. %</th><th>Magra (kg)</th><th>IMC</th><th>Água %</th><th></th>
                               </tr>
                           </thead>
                           <tbody id="histBody"></tbody>

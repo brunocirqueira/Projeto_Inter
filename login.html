@@ -43,15 +43,8 @@
          </form>
      </main>
 
+  <script src="api.js"></script>
   <script>
-    function readUsers() {
-      try {
-        return JSON.parse(localStorage.getItem('biotech_users') || '[]');
-      } catch {
-        return [];
-      }
-    }
-
     function setMsg(type, text) {
       var el = document.getElementById('msg');
       if (!el) return;
@@ -66,7 +59,7 @@
       }
     })();
 
-    document.getElementById('form-login').addEventListener('submit', function (e) {
+    document.getElementById('form-login').addEventListener('submit', async function (e) {
       e.preventDefault();
       setMsg('', '');
 
@@ -78,15 +71,13 @@
         return;
       }
 
-      var users = readUsers();
-      var user = users.find(function (u) { return (u.email || '').toLowerCase() === email; });
-      if (!user || user.password !== senha) {
-        setMsg('error', 'E-mail ou senha inválidos.');
-        return;
+      try {
+        await BioTechApi.login(email, senha);
+        localStorage.setItem('biotech_session_email', email);
+        window.location.href = 'Bio-Tech.html';
+      } catch (err) {
+        setMsg('error', err.message || 'E-mail ou senha inválidos.');
       }
-
-      localStorage.setItem('biotech_session_email', email);
-      window.location.href = 'Bio-Tech.html';
     });
   </script>
 </body>
